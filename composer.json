@@ -1,0 +1,26 @@
+{
+    "name": "caotcha/laravel",
+    "description": "Caotcha bot protection for Laravel: a Blade component, a validation rule and webhooks.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://caotcha.com/docs/laravel",
+    "require": {
+        "php": "^8.2",
+        "illuminate/http": "^12.0|^13.0",
+        "illuminate/support": "^12.0|^13.0",
+        "illuminate/validation": "^12.0|^13.0",
+        "illuminate/view": "^12.0|^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Caotcha\\Laravel\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Caotcha\\Laravel\\CaotchaServiceProvider"
+            ]
+        }
+    }
+}
