@@ -72,11 +72,21 @@ class Caotcha
         if ($token === null || $token === '') {
             return $this->refused('missing-input-response');
         }
+        // A huge token could make the question fail, which would look like an outage.
+        if (! preg_match('/\A[A-Za-z0-9_-]{1,255}\z/', $token)) {
+            return $this->refused('invalid-input-response');
+        }
 
         try {
             $response = Http::asForm()->acceptJson()->timeout(config('caotcha.timeout'))->post(rtrim(config('caotcha.host'), '/').'/api/v1/siteverify', array_filter([
                 'secret' => $secret, 'response' => $token, 'account' => $account, 'remoteip' => $remoteIp,
             ], fn (?string $value) => $value !== null));
+            if ($response->status() === 429) {
+                // It is up, but somebody is flooding this site. That must not open the door.
+                Log::warning('Caotcha gets too many requests from this server.');
+
+                return $this->refused('rate-limited');
+            }
             $answer = $response->ok() ? $response->json() : null;
         } catch (ConnectionException) {
             $answer = null;
